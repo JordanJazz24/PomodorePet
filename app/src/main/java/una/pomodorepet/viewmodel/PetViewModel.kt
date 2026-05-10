@@ -63,10 +63,24 @@ class PetViewModel @Inject constructor(
     fun resetTimer() {
         pauseTimer()
         _timeLeft.value = 5
+        // Clear all progress when resetting
+        viewModelScope.launch {
+            val resetProgress = PetProgressEntity(
+                id = 1,
+                coins = 0,
+                sessionsCompleted = 0,
+                petState = "SLEEPING"
+            )
+            repository.updateLocalProgress(resetProgress)
+        }
     }
 
     private fun onPomodoroCompleted() {
-        resetTimer()
+        // Stop timer without clearing all data
+        _timerRunning.value = false
+        timerJob?.cancel()
+        _timeLeft.value = 5
+        
         viewModelScope.launch {
             val current = petProgress.value
             val updated = current.copy(
