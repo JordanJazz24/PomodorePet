@@ -1,16 +1,16 @@
 package una.pomodorepet.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,11 +58,93 @@ fun MainScreen(viewModel: PetViewModel = hiltViewModel()) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = formattedTime,
-            fontSize = 64.sp,
-            fontWeight = FontWeight.Bold
-        )
+        if (!timerRunning) {
+            var editingMinutes by remember(timeLeft) { mutableStateOf((timeLeft / 60).toString()) }
+            var editingSeconds by remember(timeLeft) { mutableStateOf(String.format("%02d", timeLeft % 60)) }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    TextField(
+                        value = editingMinutes,
+                        onValueChange = {
+                            if (it.length <= 3 && (it.isEmpty() || it.all { char -> char.isDigit() })) {
+                                editingMinutes = it
+                                val mins = it.toIntOrNull() ?: 0
+                                val secs = editingSeconds.toIntOrNull() ?: 0
+                                viewModel.setCustomTime(mins, secs)
+                            }
+                        },
+                        textStyle = TextStyle(
+                            fontSize = 64.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End,
+                            color = Color.Black
+                        ),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color.Black
+                        ),
+                        modifier = Modifier.width(160.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                }
+                Text(
+                    text = ":",
+                    fontSize = 64.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    TextField(
+                        value = editingSeconds,
+                        onValueChange = {
+                            if (it.length <= 2 && (it.isEmpty() || it.all { char -> char.isDigit() })) {
+                                editingSeconds = it
+                                val mins = editingMinutes.toIntOrNull() ?: 0
+                                val secs = it.toIntOrNull() ?: 0
+                                if (secs < 60) {
+                                    viewModel.setCustomTime(mins, secs)
+                                }
+                            }
+                        },
+                        textStyle = TextStyle(
+                            fontSize = 64.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Start,
+                            color = Color.Black
+                        ),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color.Black
+                        ),
+                        modifier = Modifier.width(160.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                }
+            }
+        } else {
+            Text(
+                text = formattedTime,
+                fontSize = 64.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 

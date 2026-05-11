@@ -35,7 +35,8 @@ class PetViewModel @Inject constructor(
             PetProgressEntity(id = 1, coins = 0, sessionsCompleted = 0, petState = "SLEEPING")
         )
 
-    private val _timeLeft = MutableStateFlow(5)
+    private var initialTimeSeconds = 5
+    private val _timeLeft = MutableStateFlow(initialTimeSeconds)
     val timeLeft = _timeLeft.asStateFlow()
 
     private val _syncMessage = MutableStateFlow("")
@@ -62,7 +63,14 @@ class PetViewModel @Inject constructor(
 
     fun resetTimer() {
         pauseTimer()
-        _timeLeft.value = 5
+        _timeLeft.value = initialTimeSeconds
+    }
+
+    fun setCustomTime(minutes: Int, seconds: Int) {
+        if (!_timerRunning.value && (minutes > 0 || seconds > 0)) {
+            initialTimeSeconds = minutes * 60 + seconds
+            _timeLeft.value = initialTimeSeconds
+        }
     }
 
     private fun onPomodoroCompleted() {
